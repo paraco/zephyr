@@ -36,3 +36,11 @@
 	current-speed = <1500000>;
 	status = "okay";
 };
+
+&hwinfo {
+	status = "okay";
+};
+
+&otp {
+	status = "okay";
+};
