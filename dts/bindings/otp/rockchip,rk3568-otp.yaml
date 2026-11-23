@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 Seunghoon Park
+# SPDX-License-Identifier: Apache-2.0
+
+title: Rockchip RK3568 OTP
+
+description: |
+  Rockchip RK3568 (and RK3566) One-Time Programmable memory controller.
+
+  The compatible string is the same as in the Linux binding.
+  The OTP module provides access to on-chip fuse memory used to store
+  device-specific information such as the chip ID.
+
+  The controller clocks and resets live in the Clock and Reset Unit (CRU),
+  which has no dedicated driver for this SoC yet. The node therefore refers
+  to the CRU register block through a syscon phandle and the driver
+  operates the OTP clock gates and soft resets directly.
+
+  Fuse values can be exposed through nvmem-layout child nodes. The OTP API is
+  byte addressed while the controller reads 16-bit words; the driver handles
+  unaligned nvmem-layout child 'reg' offsets and read offsets/lengths
+  internally.
+
+compatible: "rockchip,rk3568-otp"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+  rockchip,cru:
+    type: phandle
+    required: true
+    description: |
+      Phandle of the CRU node, which must be a "syscon" node. It provides the
+      clock gate and soft reset registers of the OTP controller and PHY.
+
+examples:
+  - |
+    cru: syscon@fdd20000 {
+            compatible = "syscon";
+            reg = <0xfdd20000 0x1000>;
+    };
+
+    otp: efuse@fe38c000 {
+            compatible = "rockchip,rk3568-otp";
+            reg = <0xfe38c000 0x4000>;
+            rockchip,cru = <&cru>;
+
+            nvmem-layout {
+                    compatible = "fixed-layout";
+                    #address-cells = <1>;
+                    #size-cells = <1>;
+
+                    otp_id: id@a {
+                            reg = <0x0a 0x10>;
+                            #nvmem-cell-cells = <0>;
+                            read-only;
+                    };
+            };
+    };

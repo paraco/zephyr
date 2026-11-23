@@ -7,3 +7,11 @@ config OTP_ROCKCHIP
 	depends on DT_HAS_ROCKCHIP_RK3588_OTP_ENABLED
 	help
 	  Enable Rockchip RK3588 OTP driver.
+
+config OTP_ROCKCHIP_RK3568
+	bool "Rockchip RK3568 OTP driver"
+	default y
+	depends on DT_HAS_ROCKCHIP_RK3568_OTP_ENABLED
+	select SYSCON
+	help
+	  Enable Rockchip RK3568 and RK3566 OTP driver.
